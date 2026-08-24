@@ -1,7 +1,7 @@
 "use strict";
 
 const nodeCrypto = require("crypto");
-const axios = require("axios");
+const { fetchUntrustedMedia } = require("wyze-api/src/util/security");
 
 const SNAPSHOT_CACHE_MS = 10_000;
 
@@ -38,7 +38,7 @@ class WyzeCameraStreamingDelegate {
     const thumbUrl = this.camera.device?.device_params?.camera_thumbnails?.[0]?.url;
     if (thumbUrl) {
       try {
-        const resp = await axios.get(thumbUrl, {
+        const resp = await fetchUntrustedMedia(thumbUrl, {
           responseType: "arraybuffer",
           timeout: 4000,
         });

@@ -46,7 +46,7 @@
           "secretsFile": {
             "title": "Secrets File (optional)",
             "type": "string",
-            "description": "Path to a mode-600 JSON file containing any of the credentials above. If set, values from this file override the fields above. Useful for keeping credentials out of homebridge config.json."
+            "description": "Path to a mode-600 JSON file containing any of the credentials above. Absolute paths are allowed (typical Homebridge/HOOBS layouts). Relative `..` segments and symlinks are rejected. If set, values from this file override the fields above. Useful for keeping credentials out of homebridge config.json."
           }
         }
       },

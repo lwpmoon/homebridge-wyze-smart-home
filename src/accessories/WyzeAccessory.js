@@ -1,4 +1,5 @@
 const { Service, Characteristic } = require("../types");
+const { sanitizeDeviceName } = require("wyze-api/src/util/security");
 
 // Responses from the Wyze API can lag a little after a new value is set
 const UPDATE_THROTTLE_MS = 1000;
@@ -42,16 +43,17 @@ module.exports = class WyzeAccessory {
     // context.lastState that needs to survive across refreshes (and
     // reboots — homebridge serializes context to disk for cached
     // accessories).
+    const safeName = sanitizeDeviceName(device.nickname);
     Object.assign(this.homeKitAccessory.context, {
       mac: device.mac,
       product_type: device.product_type,
       product_model: device.product_model,
-      nickname: device.nickname,
+      nickname: safeName,
     });
 
     this.homeKitAccessory
       .getService(Service.AccessoryInformation)
-      .updateCharacteristic(Characteristic.Name, device.nickname)
+      .updateCharacteristic(Characteristic.Name, safeName)
       .updateCharacteristic(Characteristic.Manufacturer, "Wyze")
       .updateCharacteristic(Characteristic.Model, device.product_model)
       .updateCharacteristic(Characteristic.SerialNumber, device.mac)

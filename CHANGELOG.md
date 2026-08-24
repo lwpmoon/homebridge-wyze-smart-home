@@ -8,6 +8,17 @@ After you have done that if you feel like my work has been valuable to you I wel
 
 ## Releases
 
+### v2.0.0-beta.3
+
+Security follow-up. Depends on `wyze-api@2.0.0-beta.3`. This **fork** installs it as `github:lwpmoon/wyze-api#v2-security` because that version is unpublished on npm. TLS pinning stays in [wyze-api#52](https://github.com/jfarmer08/wyze-api/pull/52).
+
+- **Camera snapshot SSRF.** Cloud thumbnail fetch now goes through `fetchUntrustedMedia` (https-only, host suffix allowlist, no redirects, 2 MB cap) instead of a raw `axios.get(thumbUrl)`.
+- **Removed process-global `unhandledRejection` / `uncaughtException` handlers.** They logged and swallowed crashes that Homebridge's own handlers should see. A single bad accessory must not keep a wedged process alive.
+- **`WyzeAccessory.update()` sanitizes `device.nickname`** before writing `Characteristic.Name` (create path already did; refresh did not).
+- **Pin `wyze-api` to `2.0.0-beta.3`.** 2.0.0-beta.1 shipped requiring `wyze-api/src/util/security` (a 2.0.0-only path) while `package.json` still pinned `wyze-api@1.1.7`.
+- **Dropped the plugin's direct `axios` dependency** — the last in-plugin `axios.get(thumbUrl)` is gone; wyze-api brings axios transitively at `^1.15.0`.
+- **`.gitmodules` tracks `branch = 2.0.0`.**
+
 ### v2.0.0-beta.1
 
 First 2.0 beta. Available on npm via `npm install homebridge-wyze-smart-home@beta` (or homebridge-config-ui-x → "Install Beta Version"). Stable users on the default `latest` tag are unaffected. Pairs with `wyze-api@2.0.0-beta.1`.
@@ -99,7 +110,6 @@ Every accessory class was refactored for consistency:
 - **Refresh-token failure falls back to fresh login** (#258, #277)
 - **Color-change crash loop fixed** (#251, #232)
 - **Thermostat reboot-loop fixed** (#228)
-- **Plugin-wide `unhandledRejection` + `uncaughtException` handlers** — a single bad accessory can no longer silently kill the homebridge child process.
 - **Vacuum `lowBatteryPercentage`** — was hardcoded at `<20`; now honors the configured threshold.
 - **Camera `device_params` guards** — `power_switch` and `privacySwitch` access no longer throws when `device_params` is missing.
 - **Lock data guards** — protect against missing fields during initial connection.
